@@ -24,8 +24,8 @@ Automation coverage is maintained separately in [`test-plan.md`](test-plan.md). 
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Date                 | 2026-07-28                                                                                                                     |
 | Command              | `npm run test:all`                                                                                                             |
-| Scenario definitions | 49: 43 functional regression and 6 persona-risk scenarios                                                                      |
-| Browser executions   | 147 passed                                                                                                                     |
+| Scenario definitions | Historical pre-v1.0.0 result: 49                                                                                               |
+| Browser executions   | Historical pre-v1.0.0 result: 147 passed                                                                                       |
 | Browsers             | Chromium, Firefox, WebKit                                                                                                      |
 | Workers              | 3                                                                                                                              |
 | Duration             | 1.3 minutes                                                                                                                    |
@@ -34,7 +34,7 @@ Automation coverage is maintained separately in [`test-plan.md`](test-plan.md). 
 | HTML report          | Locally generated in `playwright-report/`; not committed by design                                                             |
 | CI workflow          | [Playwright Checks](https://github.com/Yeromenko-Kateryna/saucedemo-playwright-v2/actions/workflows/playwright-regression.yml) |
 
-The persona-risk scenarios use `test.fail()` because they document known, reproducible behavior. Their expected failures count as a successful run; an unexpected pass fails the run and indicates a possible product fix.
+The historical run predates v1.0.0 consolidation. The current structure has 41 functional regression scenarios and 7 known-issue diagnostics, for 48 scenario definitions and 144 configured browser executions. `test.fail()` is used only after diagnostic setup and reproduction complete; an unexpected pass fails the run and indicates a possible product fix.
 
 ---
 
@@ -493,7 +493,7 @@ The persona-risk scenarios use `test.fail()` because they document known, reprod
   - Product Details price matched the Inventory Page card;
   - `Back to products` returned the user to the Inventory Page.
 - The test did not depend on a fixed product count or predefined product list.
-- The latest complete cross-browser run finished with `147 passed`: 49 automated scenarios executed across Chromium, Firefox, and WebKit.
+- The historical complete cross-browser run finished with `147 passed`: 49 scenario definitions across Chromium, Firefox, and WebKit before v1.0.0 consolidation.
 
 #### Observations
 
@@ -740,11 +740,11 @@ The persona-risk scenarios use `test.fail()` because they document known, reprod
 
 ---
 
-### TC-CART-007 - Verify that checkout cannot be completed with an empty cart
+### TC-CART-007 - Known-issue diagnostic: checkout can be completed with an empty cart
 
 - **Execution type:** Manual / Exploratory
 - **Status:** Failed
-- **Automation decision:** Automated as known expected failure
+- **Automation decision:** Automated as a known-issue diagnostic; excluded from standard regression
 - **Related defect:** BUG-CART-001
 
 #### Actual Result
@@ -1212,7 +1212,7 @@ Investigate how Checkout Step One handles malformed, international, whitespace-o
 
 - **Execution type:** Manual
 - **Status:** Passed
-- **Automation decision:** Automated
+- **Automation decision:** Consolidated into `TC-COMPLETE-001`; no duplicate automation retained
 
 #### Actual Result
 

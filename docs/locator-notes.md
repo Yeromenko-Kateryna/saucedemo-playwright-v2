@@ -24,18 +24,18 @@ Shared login, cart, and checkout setup is implemented in `tests/saucedemo-test-h
 
 ## Persona Known-Issue Checks
 
-`tests/persona-risks.spec.ts` contains six focused checks for reproducible persona-specific risks. Each is tagged `@persona` and uses Playwright `test.fail()` so an unexpected product fix is visible in test results.
+`tests/persona-risks.spec.ts` contains six focused checks for reproducible persona-specific risks. Each is tagged `@persona` and `@known-issue`; `TC-CART-007` is the seventh `@known-issue` diagnostic. Every `test.fail()` marker is placed after setup and the relevant defect-reproduction action, so only the documented expectation is expected to fail.
 
 | Known issue    | User           | Key locator strategy                                                                                                                                       |
 | -------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `BUG-CHK2-001` | `error_user`   | `finish`, `title`, and checkout-page URL use stable `data-test` attributes and a URL assertion.                                                            |
 | `BUG-INV-001`  | `problem_user` | Product-specific title link `item-4-title-link` verifies selected-product routing.                                                                         |
-| `BUG-CHK1-001` | `problem_user` | `lastName`, `continue`, and `error` verify the checkout input and blocking validation.                                                                     |
+| `BUG-CHK1-001` | `problem_user` | `lastName` verifies the reproducible input-persistence defect directly.                                                                                    |
 | `BUG-INV-004`  | `error_user`   | `product-sort-container` and `inventory-item-name`, with a one-time `dialog` listener, verify sorting behavior.                                            |
 | `BUG-INV-006`  | `visual_user`  | A product-card locator scoped by product name compares Inventory and Product Details prices.                                                               |
 | `BUG-INV-007`  | `visual_user`  | For two first-position products after sorting, scoped Inventory image `src` values are compared with the corresponding Product Details image `src` values. |
 
-The Product Details image has no stable, product-independent `data-test` hook. `img.inventory_details_img` is therefore used only after the test has navigated through a product-specific `data-test` link and verified the Product Details page identity.
+The Product Details image uses the stable `[data-test^="item-"][data-test$="-img"]` contract after navigation through a product-specific `data-test` link. Inventory image checks use scoped `[data-test$="-img"]` locators.
 
 The persona suite deliberately covers only selected deterministic risks. It does not duplicate the standard-user regression suite or automate subjective visual observations.
 
@@ -65,22 +65,22 @@ Codegen generated extra actions such as `dblclick()`, `press('CapsLock')`, and i
 
 ---
 
-## TC-INV-002 - Product cards contain required information
+## TC-INV-002 - Sauce Labs Backpack card contains required information
 
 ### Purpose
 
-Verify that the first product card contains required product information.
+Verify that the Sauce Labs Backpack card contains required product information without depending on default catalogue order.
 
 ### Selected Locators
 
-| Element             | Locator                                                | Reason                                                      |
-| ------------------- | ------------------------------------------------------ | ----------------------------------------------------------- |
-| First product card  | `[data-test="inventory-item"]` with `.first()`         | Scopes checks to one product card                           |
-| Product name        | `[data-test="inventory-item-name"]`                    | Stable test attribute                                       |
-| Product description | `[data-test="inventory-item-desc"]`                    | Stable test attribute                                       |
-| Product price       | `[data-test="inventory-item-price"]`                   | Stable test attribute                                       |
-| Product image       | `[data-test="inventory-item-sauce-labs-backpack-img"]` | Stable product-specific test attribute on the image element |
-| Add to cart button  | `[data-test="add-to-cart-sauce-labs-backpack"]`        | Stable product-specific test attribute                      |
+| Element               | Locator                                                        | Reason                                                         |
+| --------------------- | -------------------------------------------------------------- | -------------------------------------------------------------- |
+| Backpack product card | `[data-test="inventory-item"]` filtered by Backpack add button | Scopes checks to the intended product without relying on order |
+| Product name          | `[data-test="inventory-item-name"]`                            | Stable test attribute                                          |
+| Product description   | `[data-test="inventory-item-desc"]`                            | Stable test attribute                                          |
+| Product price         | `[data-test="inventory-item-price"]`                           | Stable test attribute                                          |
+| Product image         | `[data-test="inventory-item-sauce-labs-backpack-img"]`         | Stable product-specific test attribute on the image element    |
+| Add to cart button    | `[data-test="add-to-cart-sauce-labs-backpack"]`                | Stable product-specific test attribute                         |
 
 ### Notes
 
@@ -831,7 +831,7 @@ Actual cross-browser stability must be confirmed by running the test in Chromium
 
 ---
 
-## TC-CART-007 - Verify that checkout cannot be completed with an empty cart
+## TC-CART-007 - Known-issue diagnostic: checkout can be completed with an empty cart
 
 ### Related defect
 
@@ -1570,7 +1570,9 @@ It does not verify:
 
 ---
 
-## TC-CHK2-004 - Verify that Finish button completes the order
+## TC-CHK2-004 - Manual check consolidated into TC-COMPLETE-001
+
+`TC-COMPLETE-001` executes the same Finish transition and adds confirmation-content assertions. This manual record is retained for traceability; a separate automated scenario would duplicate the same failure signal.
 
 ### Selected locators
 

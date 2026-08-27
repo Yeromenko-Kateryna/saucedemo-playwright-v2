@@ -50,7 +50,7 @@ This keeps the code readable and maintainable while avoiding unnecessary Page Ob
 - Covers the complete SauceDemo customer journey from login to order completion
 - Uses stable `data-test` selectors and accessible user-facing locators
 - Runs tests in Chromium, Firefox, and WebKit
-- Includes functional regression tests and persona-risk diagnostics
+- Includes functional regression tests and known-issue diagnostics
 - Uses reusable helpers for login and checkout setup
 - Provides local TypeScript type checking and Prettier formatting checks
 - Generates Playwright HTML reports
@@ -95,7 +95,6 @@ The functional regression suite covers the main SauceDemo e-commerce flow.
 - Opening Checkout Step One from Cart Page
 - Multiple products displayed on Cart Page
 - Empty Cart Page validation
-- Checkout prevention with an empty cart
 
 ### Checkout Step One
 
@@ -113,7 +112,6 @@ Additional manual exploratory coverage includes whitespace-only, Unicode, malfor
 - Checkout Overview Page visibility
 - Selected product validation
 - Item total, tax, and total price validation
-- Completing an order after clicking `Finish`
 - Returning to Inventory after checkout cancellation
 
 ### Order Complete Page
@@ -136,24 +134,27 @@ Additional manual exploratory coverage includes whitespace-only, Unicode, malfor
 
 ### Coverage Summary
 
-| Area | Automated Scenarios |
-|---|---:|
-| Login Page | 4 |
-| Inventory Page | 14 |
-| Cart Page | 7 |
-| Checkout Step One | 6 |
-| Checkout Overview | 5 |
-| Order Complete Page | 2 |
-| Sidebar Menu and Logout | 5 |
-| **Functional Regression Total** | **43** |
+| Area                            | Automated Scenarios |
+| ------------------------------- | ------------------: |
+| Login Page                      |                   4 |
+| Inventory Page                  |                  14 |
+| Cart Page                       |                   6 |
+| Checkout Step One               |                   6 |
+| Checkout Overview               |                   4 |
+| Order Complete Page             |                   2 |
+| Sidebar Menu and Logout         |                   5 |
+| **Functional Regression Total** |              **41** |
 
-The project also includes six focused persona-risk diagnostic scenarios.
+The project also includes seven known-issue diagnostic scenarios:
+
+- one empty-cart checkout diagnostic;
+- six persona diagnostics covering `problem_user`, `error_user`, and `visual_user`.
 
 ```text
-43 functional regression scenarios
-6 persona-risk scenarios
-49 automated scenarios total
-147 executions across Chromium, Firefox, and WebKit
+41 functional regression scenarios
+7 known-issue diagnostic scenarios
+48 automated scenario definitions
+144 configured browser executions across Chromium, Firefox, and WebKit
 ```
 
 ---
@@ -180,46 +181,52 @@ Detailed locator rationale is available in [Locator Notes](docs/locator-notes.md
 
 ---
 
-## Persona-Risk Diagnostics
+## Known-Issue Diagnostics
 
-In addition to functional regression coverage, the project includes targeted checks for reproducible known behavior risks in SauceDemo persona accounts.
+In addition to functional regression coverage, the project includes seven focused diagnostics for documented SauceDemo known issues:
 
-Covered personas include:
+- one empty-cart checkout diagnostic;
+- six persona-specific diagnostics for `problem_user`, `error_user`, and `visual_user`.
 
-- `problem_user`
-- `error_user`
-- `visual_user`
-
-These tests are intentionally marked with:
+The known-issue tests are intentionally marked with:
 
 ```ts
-test.fail()
+test.fail();
 ```
 
-The expected-failure marker is applied only after login, navigation, and relevant preconditions have been validated. This prevents unrelated setup or locator failures from being incorrectly classified as known product defects.
+Setup and defect-reproduction actions occur before the expected-failure marker. The marker applies only to the narrow defect-specific assertion, so unrelated setup, navigation, or locator failures are not treated as the expected defect.
 
-An unexpected pass is visible in the test run and may indicate that a known issue has been fixed.
+An unexpected pass is visible in the test run and may indicate that product behavior has changed.
 
-The persona scenarios are diagnostic checks for documented product behavior. They are not treated as general regression failures.
+These are diagnostic checks for documented product behavior, not ordinary passing regression tests.
 
 Known findings and evidence are documented in [Bug Reports](docs/bug-reports.md).
 
 ---
 
-## Latest Test Run
+## Historical Test Run
+
+Before the final v1.0.0 remediation and suite consolidation, the project produced the following successful cross-browser result:
 
 ```text
 Running 147 tests using 3 workers
 147 passed (1.3m)
 ```
 
-Execution scope:
+This historical result represents the previous configuration:
 
-- 49 automated scenarios
-- Chromium
-- Firefox
-- WebKit
-- 147 total cross-browser executions
+- 49 automated scenario definitions
+- Chromium, Firefox, and WebKit
+- 147 browser executions
+
+The current configuration contains:
+
+- 41 functional regression scenarios
+- 7 known-issue diagnostics
+- 48 automated scenario definitions
+- 144 configured browser executions
+
+Post-remediation runtime validation is performed through GitHub Actions for the current revision.
 
 ---
 
@@ -238,13 +245,19 @@ Run the functional regression suite:
 npm test
 ```
 
-Run only persona-risk diagnostics:
+Run all known-issue diagnostics:
+
+```bash
+npm run test:diagnostics
+```
+
+Run persona-only diagnostics:
 
 ```bash
 npm run test:personas
 ```
 
-Run all tests:
+Run the complete configured suite:
 
 ```bash
 npm run test:all
@@ -278,16 +291,17 @@ npx playwright install --with-deps
 
 ## Continuous Integration
 
-GitHub Actions runs automated checks on every push and pull request.
+GitHub Actions runs type checking, formatting, functional regression, and known-issue diagnostics on every push and pull request. Each job uploads a separate Playwright HTML report artifact and uses read-only repository permission.
 
 The workflow performs:
 
 1. Dependency installation with `npm ci`
 2. Playwright browser installation
 3. TypeScript type checking
-4. Functional regression execution
-5. Persona-risk diagnostic execution
-6. Playwright HTML report upload as a workflow artifact
+4. Prettier formatting validation
+5. Functional regression execution
+6. Known-issue diagnostic execution
+7. Playwright HTML report upload as workflow artifacts
 
 The CI workflow is available in:
 
@@ -350,14 +364,14 @@ Evidence-backed defects and persona-specific exploratory findings.
 
 ## Project Status
 
-Completed portfolio project.
+Final v1.0.0 release candidate.
 
 The current implementation includes:
 
-- 43 functional regression scenarios
-- 6 persona-risk diagnostic scenarios
-- 49 automated scenarios in total
-- Chromium, Firefox, and WebKit coverage
+- 41 functional regression scenarios
+- 7 known-issue diagnostic scenarios
+- 48 automated scenario definitions
+- 144 configured browser executions across Chromium, Firefox, and WebKit
 - GitHub Actions CI workflow
 - Playwright HTML reports
 - QA test plan

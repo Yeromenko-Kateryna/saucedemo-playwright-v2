@@ -11,21 +11,26 @@ test('TC-INV-001 - should display inventory page after successful login', async 
   await expect(page.locator('[data-test="product-sort-container"]')).toBeVisible();
 });
 
-test('TC-INV-002 - should display required product card information', async ({ page }) => {
+test('TC-INV-002 - should display required Backpack product card information', async ({ page }) => {
   await loginAsStandardUser(page);
 
-  const firstProductCard = page.locator('[data-test="inventory-item"]').first();
+  const backpackProductCard = page
+    .getByTestId('inventory-item')
+    .filter({ has: page.getByTestId('add-to-cart-sauce-labs-backpack') });
 
-  await expect(firstProductCard.locator('[data-test="inventory-item-name"]')).toHaveText(
+  await expect(backpackProductCard).toHaveCount(1);
+  await expect(backpackProductCard.locator('[data-test="inventory-item-name"]')).toHaveText(
     'Sauce Labs Backpack',
   );
-  await expect(firstProductCard.locator('[data-test="inventory-item-desc"]')).toBeVisible();
-  await expect(firstProductCard.locator('[data-test="inventory-item-price"]')).toHaveText('$29.99');
+  await expect(backpackProductCard.locator('[data-test="inventory-item-desc"]')).toBeVisible();
+  await expect(backpackProductCard.locator('[data-test="inventory-item-price"]')).toHaveText(
+    '$29.99',
+  );
   await expect(
-    firstProductCard.locator('[data-test="inventory-item-sauce-labs-backpack-img"]'),
+    backpackProductCard.locator('[data-test="inventory-item-sauce-labs-backpack-img"]'),
   ).toBeVisible();
   await expect(
-    firstProductCard.locator('[data-test="add-to-cart-sauce-labs-backpack"]'),
+    backpackProductCard.locator('[data-test="add-to-cart-sauce-labs-backpack"]'),
   ).toBeVisible();
 });
 
@@ -220,7 +225,7 @@ test('TC-INV-014 - should verify dynamic contract for all available products', a
     const nameLocator = productCard.locator('[data-test="inventory-item-name"]');
     const descriptionLocator = productCard.locator('[data-test="inventory-item-desc"]');
     const priceLocator = productCard.locator('[data-test="inventory-item-price"]');
-    const imageLocator = productCard.locator('img.inventory_item_img');
+    const imageLocator = productCard.locator('[data-test$="-img"]');
     const addButton = productCard.getByRole('button', { name: 'Add to cart' });
     const titleLink = productCard.locator('[data-test$="-title-link"]');
 

@@ -97,13 +97,18 @@ The following areas are not included in the current automation scope, but can be
 | --------------------------- | ---------: | ------------------- |
 | Login Page                  |          4 | High                |
 | Inventory Page              |         14 | High / Medium       |
-| Cart Page                   |          7 | High / Medium       |
+| Cart Page                   |          6 | High / Medium       |
+| Cart / Checkout known issue |          1 | High                |
 | Checkout Step One           |          6 | High / Medium       |
-| Checkout Overview           |          5 | High / Medium       |
+| Checkout Overview           |          4 | High / Medium       |
 | Order Complete Page         |          2 | High / Medium       |
 | Sidebar Menu and Navigation |          5 | High / Medium / Low |
 
-**Total functional regression test cases:** 43
+**Total standard functional regression test cases:** 41
+
+**Known-issue diagnostics:** 7 automated scenario definitions: `TC-CART-007` and six persona checks.
+
+`TC-CHK2-004` remains a documented manual check but is consolidated into the stronger `TC-COMPLETE-001` automation rather than retained as a duplicate scenario definition.
 
 **Additional exploratory charters:** 5 — one Checkout Step One validation charter and four persona exploration charters.
 
@@ -138,7 +143,7 @@ The automation suite is implemented incrementally with Playwright and TypeScript
 - `tests/inventory-page.spec.ts` - Inventory Page and Product Details tests.
 - `tests/cart-page.spec.ts` - Cart Page tests.
 - `tests/checkout-step-one.spec.ts` - Checkout information form and required-field validation tests.
-- `tests/checkout-overview.spec.ts` - Checkout Overview display, product, price-summary, completion, and cancel-navigation tests.
+- `tests/checkout-overview.spec.ts` - Checkout Overview display, product, price-summary, and cancel-navigation tests.
 - `tests/order-complete.spec.ts` - Order confirmation content and Back Home navigation tests.
 - `tests/persona-risks.spec.ts` - focused persona-specific known-issue tests for `problem_user`, `error_user`, and `visual_user`.
 - `tests/saucedemo-test-helpers.ts` - shared test data and reusable workflow helpers.
@@ -147,11 +152,12 @@ The automation suite is implemented incrementally with Playwright and TypeScript
 
 ### Test Commands
 
-- `npm test` - standard regression suite; excludes tests tagged `@persona`.
-- `npm run test:personas` - focused persona-specific known-issue checks.
+- `npm test` - standard regression suite; excludes tests tagged `@known-issue`.
+- `npm run test:diagnostics` - all known-issue diagnostics, including the empty-cart and persona checks.
+- `npm run test:personas` - persona-only diagnostic checks.
 - `npm run test:all` - both suites across all configured browsers.
 
-Persona-risk checks use Playwright `test.fail()` for documented, reproducible known issues. An unexpected pass makes the run fail, drawing attention to a possible product fix.
+Known-issue diagnostics use Playwright `test.fail()` only after setup and the defect-reproduction action have succeeded. An unexpected pass makes the run fail without masking unrelated setup failures.
 
 GitHub Actions runs `npm test` on push and pull request events and uploads the Playwright HTML report as a workflow artifact.
 
@@ -165,38 +171,38 @@ GitHub Actions runs `npm test` on push and pull request events and uploads the P
 
 ## 5. Test Coverage Mapping
 
-| User Flow                                                         | Test Design Coverage | Automation Status                    |
-| ----------------------------------------------------------------- | -------------------- | ------------------------------------ |
-| Login page UI validation                                          | Covered              | Completed                            |
-| Successful login                                                  | Covered              | Completed                            |
-| Invalid login validation                                          | Covered              | Completed                            |
-| Locked out user validation                                        | Covered              | Completed                            |
-| Inventory page visibility                                         | Covered              | Completed                            |
-| Product card validation                                           | Covered              | Completed                            |
-| Add product to cart                                               | Covered              | Completed                            |
-| Remove product from Inventory Page                                | Covered              | Completed                            |
-| Multiple products added from Inventory Page                       | Covered              | Completed                            |
-| Product details navigation                                        | Covered              | Completed                            |
-| Product sorting                                                   | Covered              | Completed                            |
-| Cart item validation                                              | Covered              | Completed                            |
-| Remove product from Cart Page                                     | Covered              | Completed                            |
-| Continue Shopping navigation                                      | Covered              | Completed                            |
-| Checkout entry navigation                                         | Covered              | Completed                            |
-| Multiple products displayed on Cart Page                          | Covered              | Completed                            |
-| Empty cart page validation                                        | Covered              | Completed                            |
-| Empty-cart checkout prevention                                    | Covered              | Completed as known defect            |
-| Checkout Step One form display                                    | Covered              | Completed                            |
-| Checkout Step One validation, continuation, and cancel navigation | Covered              | Completed                            |
-| Checkout overview display                                         | Covered              | Completed                            |
-| Checkout overview product details                                 | Covered              | Completed                            |
-| Checkout overview price details                                   | Covered              | Completed                            |
-| Checkout overview cancel navigation                               | Covered              | Completed                            |
-| Complete order flow                                               | Covered              | Completed                            |
-| Order completion confirmation                                     | Covered              | Completed                            |
-| Back Home navigation                                              | Covered              | Completed                            |
-| Sidebar menu navigation                                           | Covered              | Completed                            |
-| Logout flow                                                       | Covered              | Completed                            |
-| Focused persona risk checks                                       | Covered              | Completed as known expected failures |
+| User Flow                                                         | Test Design Coverage | Automation Status       |
+| ----------------------------------------------------------------- | -------------------- | ----------------------- |
+| Login page UI validation                                          | Covered              | Completed               |
+| Successful login                                                  | Covered              | Completed               |
+| Invalid login validation                                          | Covered              | Completed               |
+| Locked out user validation                                        | Covered              | Completed               |
+| Inventory page visibility                                         | Covered              | Completed               |
+| Product card validation                                           | Covered              | Completed               |
+| Add product to cart                                               | Covered              | Completed               |
+| Remove product from Inventory Page                                | Covered              | Completed               |
+| Multiple products added from Inventory Page                       | Covered              | Completed               |
+| Product details navigation                                        | Covered              | Completed               |
+| Product sorting                                                   | Covered              | Completed               |
+| Cart item validation                                              | Covered              | Completed               |
+| Remove product from Cart Page                                     | Covered              | Completed               |
+| Continue Shopping navigation                                      | Covered              | Completed               |
+| Checkout entry navigation                                         | Covered              | Completed               |
+| Multiple products displayed on Cart Page                          | Covered              | Completed               |
+| Empty cart page validation                                        | Covered              | Completed               |
+| Empty-cart checkout prevention                                    | Covered              | Known-issue diagnostic  |
+| Checkout Step One form display                                    | Covered              | Completed               |
+| Checkout Step One validation, continuation, and cancel navigation | Covered              | Completed               |
+| Checkout overview display                                         | Covered              | Completed               |
+| Checkout overview product details                                 | Covered              | Completed               |
+| Checkout overview price details                                   | Covered              | Completed               |
+| Checkout overview cancel navigation                               | Covered              | Completed               |
+| Complete order flow                                               | Covered              | Completed               |
+| Order completion confirmation                                     | Covered              | Completed               |
+| Back Home navigation                                              | Covered              | Completed               |
+| Sidebar menu navigation                                           | Covered              | Completed               |
+| Logout flow                                                       | Covered              | Completed               |
+| Focused persona risk checks                                       | Covered              | Known-issue diagnostics |
 
 ---
 
@@ -751,10 +757,10 @@ GitHub Actions runs `npm test` on push and pull request events and uploads the P
 - `Continue Shopping` button is visible.
 - `Checkout` button is visible.
 
-### TC-CART-007 - Verify that checkout cannot be completed with an empty cart
+### TC-CART-007 - Known-issue diagnostic: checkout can be completed with an empty cart
 
 - **Priority:** High
-- **Type:** Negative / Business Rule / End-to-end
+- **Type:** Known-Issue Diagnostic / Negative / End-to-end
 - **Related bug:** BUG-CART-001
 
 #### Preconditions
@@ -1077,19 +1083,7 @@ Because SauceDemo does not publish a formal checkout-input specification, the fo
 
 - **Priority:** High
 - **Type:** Happy path / End-to-end
-
-#### Preconditions
-
-- User is on Checkout Overview.
-
-#### Steps
-
-1. Click the `Finish` button.
-
-#### Expected Result
-
-- User is redirected to the Order Complete Page.
-- Page title `Checkout: Complete!` is visible.
+- **Automation status:** Consolidated into `TC-COMPLETE-001`, which executes the same Finish transition and adds confirmation-content assertions.
 
 ### TC-CHK2-005 - Verify that Cancel button returns user to Inventory Page
 
@@ -1742,21 +1736,20 @@ Price stability across further pages, currency formatting, intermittent monetary
 
 ### Completed Automation Scope
 
-**Current automated coverage:** 49 automated test scenarios. This includes 43 functional regression scenarios derived from the planned test cases and 6 focused persona-risk scenarios implemented as known expected failures. The latest complete local cross-browser run executed 147 tests: 49 scenarios across Chromium, Firefox, and WebKit.
+**Current automated coverage:** 48 scenario definitions: 41 functional regression scenarios and 7 known-issue diagnostics. Three browser projects produce 144 configured browser executions. The historical 147-execution result predates v1.0.0 consolidation and is retained only as historical evidence.
 
 | Test Case                   | Area                          | Reason                                                                                                                                       |
 | --------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | TC-LOGIN-001 - TC-LOGIN-004 | Login Page                    | Core authentication smoke and negative coverage                                                                                              |
 | TC-INV-001 - TC-INV-014     | Inventory Page                | Product listing, cart actions, product details, sorting, cart navigation, and dynamic contract coverage for all currently available products |
 | TC-CART-001 - TC-CART-006   | Cart Page                     | Cart item validation, removal, navigation, checkout entry, multiple products, and empty cart validation                                      |
-| TC-CART-007                 | Cart / Checkout               | Empty-cart checkout prevention, automated as a known expected failure for `BUG-CART-001`                                                     |
+| TC-CART-007                 | Cart / Checkout               | Empty-cart checkout diagnostic for `BUG-CART-001`; excluded from standard regression                                                         |
 | TC-CHK1-001 - TC-CHK1-006   | Checkout Step One             | Initial form display, required-field validation, successful continuation, and cancel navigation                                              |
 | TC-CHK2-001                 | Checkout Overview             | Basic overview page display, informational section labels, navigation controls, and cart badge                                               |
 | TC-CHK2-002                 | Checkout Overview             | Selected product name, quantity, description, price, and preserved cart badge                                                                |
 | TC-CHK2-003                 | Checkout Overview             | Product price, item subtotal, tax, total, and arithmetic consistency                                                                         |
-| TC-CHK2-004                 | Checkout Overview             | Successful order completion through the Finish action                                                                                        |
 | TC-CHK2-005                 | Checkout Overview             | Cancel navigation to Inventory Page with preserved cart state                                                                                |
-| TC-COMPLETE-001             | Order Complete Page           | Completion title, success heading, confirmation message, and Back Home control                                                               |
+| TC-COMPLETE-001             | Order Complete Page           | Finish transition, completion title, success heading, confirmation message, and Back Home control                                            |
 | TC-COMPLETE-002             | Order Complete Page           | Back Home navigation to Inventory Page                                                                                                       |
 | TC-MENU-001                 | Sidebar Menu                  | Sidebar opening and visibility of all expected navigation items                                                                              |
 | TC-MENU-002                 | Sidebar Menu                  | Sidebar closing, hidden menu items, and preserved Inventory Page state                                                                       |
@@ -1772,7 +1765,7 @@ Price stability across further pages, currency formatting, intermittent monetary
 
 ### Next Automation Scope
 
-All 43 planned functional regression test cases are automated.
+All planned functional coverage is automated or consolidated into an equivalent stronger test. `TC-CHK2-004` is covered by `TC-COMPLETE-001`; it is not retained as a duplicate scenario definition.
 Exploratory charters remain partially automated where appropriate.
 
 ### Later Automation Scope

@@ -155,7 +155,7 @@ test('TC-CART-006 - should display empty cart page correctly', async ({ page }) 
   await expect(page.locator('[data-test="checkout"]')).toBeVisible();
 });
 
-test('TC-CART-007 - should prevent checkout with an empty cart', async ({ page }) => {
+test('TC-CART-007 @known-issue - should prevent checkout with an empty cart', async ({ page }) => {
   await loginAsStandardUser(page);
   await openCart(page);
 
@@ -166,29 +166,14 @@ test('TC-CART-007 - should prevent checkout with an empty cart', async ({ page }
 
   await expect(checkoutButton).toBeVisible();
 
-  test.fail(true, 'BUG-CART-001: User can complete checkout with an empty cart');
-
-  if (await checkoutButton.isDisabled()) {
-    await expect(checkoutButton).toBeDisabled();
-    return;
-  }
-
   await checkoutButton.click();
-
-  if (!page.url().endsWith('/checkout-step-one.html')) {
-    await expect(page).not.toHaveURL(/\/checkout-complete\.html$/);
-    return;
-  }
+  await expect(page).toHaveURL(/\/checkout-step-one\.html$/);
 
   await page.locator('[data-test="firstName"]').fill(testData.checkout.firstName);
   await page.locator('[data-test="lastName"]').fill(testData.checkout.lastName);
   await page.locator('[data-test="postalCode"]').fill(testData.checkout.postalCode);
   await page.locator('[data-test="continue"]').click();
-
-  if (!page.url().endsWith('/checkout-step-two.html')) {
-    await expect(page).not.toHaveURL(/\/checkout-complete\.html$/);
-    return;
-  }
+  await expect(page).toHaveURL(/\/checkout-step-two\.html$/);
 
   await expect(page.locator('[data-test="inventory-item"]')).toHaveCount(0);
   await expect(page.locator('[data-test="subtotal-label"]')).toHaveText('Item total: $0');
@@ -196,14 +181,9 @@ test('TC-CART-007 - should prevent checkout with an empty cart', async ({ page }
   await expect(page.locator('[data-test="total-label"]')).toHaveText('Total: $0.00');
 
   const finishButton = page.locator('[data-test="finish"]');
-
-  if (await finishButton.isDisabled()) {
-    await expect(finishButton).toBeDisabled();
-    return;
-  }
-
+  await expect(finishButton).toBeVisible();
   await finishButton.click();
 
+  test.fail(true, 'BUG-CART-001: User can complete checkout with an empty cart');
   await expect(page).not.toHaveURL(/\/checkout-complete\.html$/);
-  await expect(page.locator('[data-test="complete-header"]')).toHaveCount(0);
 });

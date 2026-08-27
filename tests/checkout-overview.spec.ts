@@ -66,18 +66,6 @@ test('TC-CHK2-003 - should calculate checkout price summary correctly', async ({
   expect(totalCents).toBe(itemTotalCents + taxCents);
 });
 
-test('TC-CHK2-004 - should complete the order after clicking Finish', async ({ page }) => {
-  await openCheckoutOverview(page);
-  await expect(page.locator('[data-test="title"]')).toHaveText('Checkout: Overview');
-  await expect(page.locator('[data-test="finish"]')).toBeVisible();
-
-  await page.locator('[data-test="finish"]').click();
-
-  await expect(page).toHaveURL(/.*checkout-complete.html/);
-  await expect(page.locator('[data-test="title"]')).toHaveText('Checkout: Complete!');
-  await expect(page.locator('[data-test="error"]')).toHaveCount(0);
-});
-
 test('TC-CHK2-005 - should return to inventory when checkout is cancelled', async ({ page }) => {
   await openCheckoutOverview(page);
 

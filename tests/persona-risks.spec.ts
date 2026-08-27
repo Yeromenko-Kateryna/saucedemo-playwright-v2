@@ -19,13 +19,10 @@ test('BUG-CHK2-001 @persona @known-issue - error_user should complete the order 
   await expect(page).toHaveURL(/\/checkout-step-two\.html$/);
   await expect(page.getByTestId('title')).toHaveText('Checkout: Overview');
   await expect(page.getByTestId('finish')).toBeVisible();
-
-  test.fail(true, 'BUG-CHK2-001: Finish does not complete the order for error_user');
-
   await page.getByTestId('finish').click();
 
+  test.fail(true, 'BUG-CHK2-001: Finish does not complete the order for error_user');
   await expect(page).toHaveURL(/\/checkout-complete\.html$/);
-  await expect(page.getByTestId('title')).toHaveText('Checkout: Complete!');
 });
 
 test('BUG-INV-001 @persona @known-issue - problem_user should open the selected Product Details page', async ({
@@ -34,13 +31,17 @@ test('BUG-INV-001 @persona @known-issue - problem_user should open the selected 
   await login(page, testData.credentials.problemUser, testData.credentials.password);
   await expect(page).toHaveURL(/\/inventory\.html$/);
 
+  const backpackTitleLink = page.getByTestId('item-4-title-link');
+  await expect(backpackTitleLink).toBeVisible();
+  await expect(backpackTitleLink).toHaveText('Sauce Labs Backpack');
+  await backpackTitleLink.click();
+
+  await expect(page).toHaveURL(/\/inventory-item\.html\?id=\d+$/);
+  await expect(page.getByTestId('inventory-item-name')).toBeVisible();
+
   test.fail(true, 'BUG-INV-001: problem_user opens a different Product Details page');
-
-  await page.getByTestId('item-4-title-link').click();
-
   await expect(page).toHaveURL(/\/inventory-item\.html\?id=4$/);
   await expect(page.getByTestId('inventory-item-name')).toHaveText('Sauce Labs Backpack');
-  await expect(page.getByTestId('inventory-item-price')).toHaveText('$29.99');
 });
 
 test('BUG-CHK1-001 @persona @known-issue - problem_user should accept Last Name and continue checkout', async ({
@@ -60,17 +61,14 @@ test('BUG-CHK1-001 @persona @known-issue - problem_user should accept Last Name 
   await expect(page.getByTestId('firstName')).toHaveValue(testData.checkout.firstName);
   await expect(page.getByTestId('postalCode')).toHaveValue(testData.checkout.postalCode);
 
-  test.fail(true, 'BUG-CHK1-001: problem_user cannot enter Last Name and checkout remains blocked');
+  const lastName = page.getByTestId('lastName');
+  await expect(lastName).toBeVisible();
+  await expect(lastName).toHaveValue('');
+  await lastName.fill(testData.checkout.lastName);
+  const lastNameValue = await lastName.inputValue();
 
-  await page.getByTestId('lastName').fill(testData.checkout.lastName);
-
-  await expect(page.getByTestId('lastName')).toHaveValue(testData.checkout.lastName);
-
-  await page.getByTestId('continue').click();
-
-  await expect(page).toHaveURL(/\/checkout-step-two\.html$/);
-  await expect(page.getByTestId('title')).toHaveText('Checkout: Overview');
-  await expect(page.getByTestId('error')).toHaveCount(0);
+  test.fail(true, 'BUG-CHK1-001: problem_user cannot enter Last Name');
+  expect(lastNameValue).toBe(testData.checkout.lastName);
 });
 
 test('BUG-INV-004 @persona @known-issue - error_user should sort products without an alert', async ({
@@ -81,6 +79,8 @@ test('BUG-INV-004 @persona @known-issue - error_user should sort products withou
 
   const productNames = page.getByTestId('inventory-item-name');
   const initialOrder = await productNames.allTextContents();
+  const sortDropdown = page.getByTestId('product-sort-container');
+  await expect(sortDropdown).toBeVisible();
 
   let dialogMessage: string | undefined;
 
@@ -89,16 +89,17 @@ test('BUG-INV-004 @persona @known-issue - error_user should sort products withou
     await dialog.accept();
   });
 
+  await sortDropdown.selectOption('za');
+  await expect(productNames).toHaveCount(6);
+  const sortedOrder = await productNames.allTextContents();
+
   test.fail(
     true,
     'BUG-INV-004: sorting displays an alert and does not change product order for error_user',
   );
-
-  await page.getByTestId('product-sort-container').selectOption('za');
-
   expect(dialogMessage).toBeUndefined();
 
-  await expect(productNames).toHaveText([
+  expect(sortedOrder).toEqual([
     'Test.allTheThings() T-Shirt (Red)',
     'Sauce Labs Onesie',
     'Sauce Labs Fleece Jacket',
@@ -107,7 +108,7 @@ test('BUG-INV-004 @persona @known-issue - error_user should sort products withou
     'Sauce Labs Backpack',
   ]);
 
-  expect(await productNames.allTextContents()).not.toEqual(initialOrder);
+  expect(sortedOrder).not.toEqual(initialOrder);
 });
 
 test('BUG-INV-006 @persona @known-issue - visual_user should display the same price on Inventory and Product Details', async ({
@@ -154,12 +155,14 @@ test('BUG-INV-007 @persona @known-issue - visual_user should preserve product im
     const firstProduct = page.getByTestId('inventory-item').first();
     const productName = (await firstProduct.getByTestId('inventory-item-name').innerText()).trim();
     const inventoryImageSource = await firstProduct
-      .locator('img.inventory_item_img')
+      .locator('[data-test$="-img"]')
       .getAttribute('src');
 
     await firstProduct.getByTestId('inventory-item-name').click();
 
-    const detailsImageSource = await page.locator('img.inventory_details_img').getAttribute('src');
+    const detailsImageSource = await page
+      .locator('[data-test^="item-"][data-test$="-img"]')
+      .getAttribute('src');
 
     await page.getByTestId('back-to-products').click();
 
