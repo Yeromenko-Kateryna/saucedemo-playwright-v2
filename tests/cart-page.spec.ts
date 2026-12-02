@@ -1,5 +1,16 @@
 import { test, expect } from '@playwright/test';
-import { addProduct, loginAsStandardUser, openCart, testData } from './saucedemo-test-helpers';
+import {
+  addProduct,
+  appUrl,
+  enterCheckoutField,
+  expectCheckoutStepOneForm,
+  expectCheckoutValues,
+  expectOrderConfirmation,
+  loginAsStandardUser,
+  openCart,
+  startDiagnostic,
+  testData,
+} from './saucedemo-test-helpers';
 
 test('TC-CART-001 - should display one added product on cart page', async ({ page }) => {
   await loginAsStandardUser(page);
@@ -156,34 +167,48 @@ test('TC-CART-006 - should display empty cart page correctly', async ({ page }) 
 });
 
 test('TC-CART-007 @known-issue - should prevent checkout with an empty cart', async ({ page }) => {
+  const { phase, outcome } = startDiagnostic();
   await loginAsStandardUser(page);
   await openCart(page);
 
-  await expect(page.locator('[data-test="inventory-item"]')).toHaveCount(0);
-  await expect(page.locator('[data-test="shopping-cart-badge"]')).toHaveCount(0);
+  await expect(page).toHaveURL(appUrl('/cart.html'));
+  await expect(page.getByTestId('title')).toHaveText('Your Cart');
+  await expect(page.getByTestId('cart-list')).toBeVisible();
+  await expect(page.getByTestId('inventory-item')).toHaveCount(0);
+  await expect(page.getByTestId('shopping-cart-badge')).toHaveCount(0);
 
-  const checkoutButton = page.locator('[data-test="checkout"]');
-
+  // Disabled/hidden controls and stalled transitions cannot establish empty-cart rejection.
+  phase('OBSERVATION');
+  const checkoutButton = page.getByTestId('checkout');
   await expect(checkoutButton).toBeVisible();
-
+  await expect(checkoutButton).toBeEnabled();
   await checkoutButton.click();
-  await expect(page).toHaveURL(/\/checkout-step-one\.html$/);
+  await expectCheckoutStepOneForm(page);
 
-  await page.locator('[data-test="firstName"]').fill(testData.checkout.firstName);
-  await page.locator('[data-test="lastName"]').fill(testData.checkout.lastName);
-  await page.locator('[data-test="postalCode"]').fill(testData.checkout.postalCode);
-  await page.locator('[data-test="continue"]').click();
-  await expect(page).toHaveURL(/\/checkout-step-two\.html$/);
+  phase('PREREQUISITES');
+  await enterCheckoutField(page, 'firstName', testData.checkout.firstName);
+  await enterCheckoutField(page, 'lastName', testData.checkout.lastName);
+  await enterCheckoutField(page, 'postalCode', testData.checkout.postalCode);
+  await expectCheckoutValues(page);
 
-  await expect(page.locator('[data-test="inventory-item"]')).toHaveCount(0);
-  await expect(page.locator('[data-test="subtotal-label"]')).toHaveText('Item total: $0');
-  await expect(page.locator('[data-test="tax-label"]')).toHaveText('Tax: $0.00');
-  await expect(page.locator('[data-test="total-label"]')).toHaveText('Total: $0.00');
+  phase('OBSERVATION');
+  const continueButton = page.getByTestId('continue');
+  await expect(continueButton).toBeVisible();
+  await expect(continueButton).toBeEnabled();
+  await continueButton.click();
 
-  const finishButton = page.locator('[data-test="finish"]');
+  await expect(page).toHaveURL(appUrl('/checkout-step-two.html'));
+  await expect(page.getByTestId('title')).toHaveText('Checkout: Overview');
+  await expect(page.getByTestId('inventory-item')).toHaveCount(0);
+  await expect(page.getByTestId('subtotal-label')).toHaveText('Item total: $0');
+  await expect(page.getByTestId('tax-label')).toHaveText('Tax: $0.00');
+  await expect(page.getByTestId('total-label')).toHaveText('Total: $0.00');
+
+  const finishButton = page.getByTestId('finish');
   await expect(finishButton).toBeVisible();
+  await expect(finishButton).toBeEnabled();
   await finishButton.click();
 
-  test.fail(true, 'BUG-CART-001: User can complete checkout with an empty cart');
-  await expect(page).not.toHaveURL(/\/checkout-complete\.html$/);
+  await expectOrderConfirmation(page);
+  outcome('REPRODUCED');
 });

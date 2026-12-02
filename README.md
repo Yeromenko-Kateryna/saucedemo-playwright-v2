@@ -48,7 +48,7 @@ This keeps the code readable and maintainable while avoiding unnecessary Page Ob
 ## Features
 
 - Covers the complete SauceDemo customer journey from login to order completion
-- Uses stable `data-test` selectors and accessible user-facing locators
+- Uses `data-test` selectors and accessible user-facing locators to reduce selector churn
 - Runs tests in Chromium, Firefox, and WebKit
 - Includes functional regression tests and known-issue diagnostics
 - Uses reusable helpers for login and checkout setup
@@ -154,14 +154,14 @@ The project also includes seven known-issue diagnostic scenarios:
 41 functional regression scenarios
 7 known-issue diagnostic scenarios
 48 automated scenario definitions
-144 configured browser executions across Chromium, Firefox, and WebKit
+144 configured browser instances across Chromium, Firefox, and WebKit
 ```
 
 ---
 
 ## Locator Strategy
 
-The test suite uses stable and readable selectors.
+The locator strategy aims to keep selectors readable and resilient to UI changes.
 
 - Prefer SauceDemo `data-test` attributes.
 - Use user-facing locators for accessible controls where appropriate.
@@ -188,17 +188,31 @@ In addition to functional regression coverage, the project includes seven focuse
 - one empty-cart checkout diagnostic;
 - six persona-specific diagnostics for `problem_user`, `error_user`, and `visual_user`.
 
-The known-issue tests are intentionally marked with:
+Six diagnostics have source-level annotations for the current phase and the outcome. Count
+`REPRODUCED` or `NOT_REPRODUCED` only when the native attempt passes and the corresponding
+outcome is present. A native failure, timeout, interruption, or teardown failure never counts
+toward either outcome, even if an earlier annotation records one. An incomplete prerequisite
+or observation has cause `UNKNOWN` unless evidence establishes a cause. `UNEXPECTED_BEHAVIOR`
+records a positively observed unrelated state. `SETUP_OR_INFRA_ERROR` requires evidence
+of that cause. Both are failing outcomes.
 
-```ts
-test.fail();
-```
+- `BUG-INV-004` compares a paired name/ID snapshot with the documented scenario roster. The
+  exact alert, selected value, and observed order are evidence from the attempt. The end of
+  the sort transition is unverified, so neither branch yields a conclusive outcome. Any future
+  run of this diagnostic must authorize handling the documented alert and cancelling unexpected
+  dialogs while stopping the scenario.
+- `BUG-CART-001` can classify reproduction only after a confirmed empty-cart UI completion
+  with no items and zero amounts in Overview. Empty-cart rejection at Checkout, Continue, or
+  Finish has no established terminal contract. A hidden or disabled control, unexpected message,
+  or stalled transition leaves the observation incomplete.
+- `BUG-CHK2-001` requires all three valid fields to persist before Continue. `BUG-CHK1-003`
+  can block this prerequisite. Confirmed Checkout Complete after one Finish supports
+  `NOT_REPRODUCED`. A retained Overview needs an evidence-backed observation window.
+- `BUG-INV-007` retains its legacy expected-failure comparison. Its native result is excluded
+  from the explicit outcome counts. The wrong image, correct image mapping, product identities,
+  complete roster, and reorder still need a defect-specific oracle.
 
-Setup and defect-reproduction actions occur before the expected-failure marker. The marker applies only to the narrow defect-specific assertion, so unrelated setup, navigation, or locator failures are not treated as the expected defect.
-
-An unexpected pass is visible in the test run and may indicate that product behavior has changed.
-
-These are diagnostic checks for documented product behavior, not ordinary passing regression tests.
+Historical diagnostic pass totals below use expected-failure semantics.
 
 Known findings and evidence are documented in [Bug Reports](docs/bug-reports.md).
 
@@ -224,13 +238,26 @@ The current configuration contains:
 - 41 functional regression scenarios
 - 7 known-issue diagnostics
 - 48 automated scenario definitions
-- 144 configured browser executions
+- 144 configured browser instances
 
-Post-remediation runtime validation is performed through GitHub Actions for the current revision.
+The 144 configured instances split into 123 regression and 21 diagnostic instances. Execution
+records are revision-specific.
+
+| Date | Revision or scope | Reported results |
+| --- | --- | --- |
+| 2026-08-27 | Exact baseline `cfe266afbe5240397d9dbbccd7d029bbe9c6f438`, [CI run 33085929139](https://github.com/Yeromenko-Kateryna/saucedemo-playwright-v2/actions/runs/33085929139) | 123 regression passed. Diagnostics totaled 20 passed and 1 flaky under expected-failure semantics. `BUG-INV-006` was flaky in WebKit. Its cause is unknown. |
+| 2026-08-27 | Same baseline, [CI run 33087491048](https://github.com/Yeromenko-Kateryna/saucedemo-playwright-v2/actions/runs/33087491048) | 123 regression passed. All 21 diagnostic instances passed under expected-failure semantics. |
+| 2026-09-14 | Chromium, SHA unknown | 37 passed and 4 failed. |
+| 2026-09-15 | Local owner patch | The local report records three Chromium runs of 41 passed each, 123 cross-browser regression passed, and 21 diagnostics passed under expected-failure semantics. Primary receipts remain unverified. |
+| 2026-11-25 | Baseline | Static and discovery checks only. |
 
 ---
 
 ## Run Tests Locally
+
+F006 is `BLOCKED_AT_ADMISSION`. The commands below document the existing configuration.
+Do not execute the suite or trigger workflows until the target, operation, lifecycle, load,
+and execution boundaries are established and the owner separately authorizes execution.
 
 Install dependencies:
 
@@ -291,7 +318,9 @@ npx playwright install --with-deps
 
 ## Continuous Integration
 
-GitHub Actions runs type checking, formatting, functional regression, and known-issue diagnostics on every push and pull request. Each job uploads a separate Playwright HTML report artifact and uses read-only repository permission.
+The existing GitHub Actions workflow is configured for pushes, pull requests, and manual
+dispatch. Each job uploads a separate Playwright HTML report artifact and uses read-only repository
+permission. The workflow describes configured checks. Historical executions appear above.
 
 The workflow performs:
 
@@ -337,9 +366,9 @@ Evidence-backed defects and persona-specific exploratory findings.
 - Functional regression coverage for a complete e-commerce flow
 - Cross-browser test execution
 - Reusable test setup without over-engineering
-- Stable locator selection
+- Locator selection designed to reduce churn
 - Clear and user-focused assertions
-- Expected-failure handling for known issues
+- Diagnostic outcome reporting and historical expected-failure handling
 - Manual and automated test traceability
 - Evidence-based bug documentation
 - CI integration and HTML reporting
@@ -364,14 +393,20 @@ Evidence-backed defects and persona-specific exploratory findings.
 
 ## Project Status
 
-Final v1.0.0 release candidate.
+As of 2026-12-02, the corrective candidate was prepared privately for static review.
+Execution of this candidate is `NOT_RUN`. Its status is `NOT VERIFIED` for current stability
+and `BLOCKED_AT_ADMISSION` for F006.
+
+The candidate documents source-level design and revision-specific historical CI. Inventory
+assertions cover the captured set. Full catalog coverage, verification of all seven diagnostic
+oracles, and unrestricted execution or reproducibility remain outside the supported claims.
 
 The current implementation includes:
 
 - 41 functional regression scenarios
 - 7 known-issue diagnostic scenarios
 - 48 automated scenario definitions
-- 144 configured browser executions across Chromium, Firefox, and WebKit
+- 144 configured browser instances across Chromium, Firefox, and WebKit
 - GitHub Actions CI workflow
 - Playwright HTML reports
 - QA test plan

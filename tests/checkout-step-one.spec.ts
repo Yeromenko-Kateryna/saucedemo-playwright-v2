@@ -1,5 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { openCheckoutStepOneWithBackpack, testData } from './saucedemo-test-helpers';
+import {
+  enterCheckoutField,
+  expectCheckoutValues,
+  openCheckoutStepOneWithBackpack,
+  testData,
+} from './saucedemo-test-helpers';
 
 test('TC-CHK1-001 - should display checkout step one form correctly', async ({ page }) => {
   await openCheckoutStepOneWithBackpack(page);
@@ -17,8 +22,9 @@ test('TC-CHK1-001 - should display checkout step one form correctly', async ({ p
 test('TC-CHK1-002 - should show error when first name is missing', async ({ page }) => {
   await openCheckoutStepOneWithBackpack(page);
 
-  await page.locator('[data-test="lastName"]').fill(testData.checkout.lastName);
-  await page.locator('[data-test="postalCode"]').fill(testData.checkout.postalCode);
+  await enterCheckoutField(page, 'lastName', testData.checkout.lastName);
+  await enterCheckoutField(page, 'postalCode', testData.checkout.postalCode);
+  await expectCheckoutValues(page, { ...testData.checkout, firstName: '' });
   await page.locator('[data-test="continue"]').click();
 
   await expect(page).toHaveURL(/.*checkout-step-one.html/);
@@ -34,8 +40,9 @@ test('TC-CHK1-002 - should show error when first name is missing', async ({ page
 test('TC-CHK1-003 - should show error when last name is missing', async ({ page }) => {
   await openCheckoutStepOneWithBackpack(page);
 
-  await page.locator('[data-test="firstName"]').fill(testData.checkout.firstName);
-  await page.locator('[data-test="postalCode"]').fill(testData.checkout.postalCode);
+  await enterCheckoutField(page, 'firstName', testData.checkout.firstName);
+  await enterCheckoutField(page, 'postalCode', testData.checkout.postalCode);
+  await expectCheckoutValues(page, { ...testData.checkout, lastName: '' });
   await page.locator('[data-test="continue"]').click();
 
   await expect(page).toHaveURL(/.*checkout-step-one.html/);
@@ -51,8 +58,9 @@ test('TC-CHK1-003 - should show error when last name is missing', async ({ page 
 test('TC-CHK1-004 - should show error when postal code is missing', async ({ page }) => {
   await openCheckoutStepOneWithBackpack(page);
 
-  await page.locator('[data-test="firstName"]').fill(testData.checkout.firstName);
-  await page.locator('[data-test="lastName"]').fill(testData.checkout.lastName);
+  await enterCheckoutField(page, 'firstName', testData.checkout.firstName);
+  await enterCheckoutField(page, 'lastName', testData.checkout.lastName);
+  await expectCheckoutValues(page, { ...testData.checkout, postalCode: '' });
   await page.locator('[data-test="continue"]').click();
 
   await expect(page).toHaveURL(/.*checkout-step-one.html/);
@@ -68,9 +76,10 @@ test('TC-CHK1-004 - should show error when postal code is missing', async ({ pag
 test('TC-CHK1-005 - should continue with valid checkout information', async ({ page }) => {
   await openCheckoutStepOneWithBackpack(page);
 
-  await page.locator('[data-test="firstName"]').fill(testData.checkout.firstName);
-  await page.locator('[data-test="lastName"]').fill(testData.checkout.lastName);
-  await page.locator('[data-test="postalCode"]').fill(testData.checkout.postalCode);
+  await enterCheckoutField(page, 'firstName', testData.checkout.firstName);
+  await enterCheckoutField(page, 'lastName', testData.checkout.lastName);
+  await enterCheckoutField(page, 'postalCode', testData.checkout.postalCode);
+  await expectCheckoutValues(page);
   await page.locator('[data-test="continue"]').click();
 
   await expect(page).toHaveURL(/.*checkout-step-two.html/);

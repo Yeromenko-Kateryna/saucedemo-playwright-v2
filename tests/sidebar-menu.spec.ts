@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { loginAsStandardUser } from './saucedemo-test-helpers';
+import { expectProductDetails, getProductId, loginAsStandardUser } from './saucedemo-test-helpers';
 
 test('TC-MENU-001 - should open sidebar menu and display navigation items', async ({ page }) => {
   await loginAsStandardUser(page);
@@ -48,10 +48,13 @@ test('TC-MENU-002 - should close sidebar menu', async ({ page }) => {
 test('TC-MENU-003 - should navigate to inventory through All Items', async ({ page }) => {
   await loginAsStandardUser(page);
 
-  await page.locator('[data-test="item-4-title-link"]').click();
+  const backpackTitle = page.getByTestId('item-4-title-link');
+  const id = await getProductId(backpackTitle);
+  expect(id).toBe('4');
+  await backpackTitle.click();
 
-  await expect(page).toHaveURL(/\/inventory-item\.html\?id=4$/);
-  await expect(page.locator('[data-test="inventory-item-name"]')).toHaveText('Sauce Labs Backpack');
+  const productDetails = await expectProductDetails(page, id);
+  await expect(productDetails.getByTestId('inventory-item-name')).toHaveText('Sauce Labs Backpack');
 
   await page.getByRole('button', { name: 'Open Menu' }).click();
 

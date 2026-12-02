@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { loginAsStandardUser } from './saucedemo-test-helpers';
+import {
+  appUrl,
+  expectProductDetails,
+  getProductId,
+  loginAsStandardUser,
+  readInventoryRoster,
+} from './saucedemo-test-helpers';
 
 test('TC-INV-001 - should display inventory page after successful login', async ({ page }) => {
   await loginAsStandardUser(page);
@@ -93,38 +99,47 @@ test('TC-INV-005 - should add multiple different products to the cart', async ({
 test('TC-INV-006 - should open product details page from product name', async ({ page }) => {
   await loginAsStandardUser(page);
 
-  await page.locator('[data-test="item-4-title-link"]').click();
+  const backpackTitle = page.getByTestId('item-4-title-link');
+  const id = await getProductId(backpackTitle);
+  expect(id).toBe('4');
+  await backpackTitle.click();
 
-  await expect(page).toHaveURL(/.*inventory-item.html\?id=4/);
-  await expect(page.locator('[data-test="inventory-item-name"]')).toHaveText('Sauce Labs Backpack');
-  await expect(page.locator('[data-test="inventory-item-desc"]')).toBeVisible();
-  await expect(page.locator('[data-test="inventory-item-price"]')).toHaveText('$29.99');
-  await expect(page.locator('[data-test="item-sauce-labs-backpack-img"]')).toBeVisible();
-  await expect(page.locator('[data-test="add-to-cart"]')).toBeVisible();
+  const productDetails = await expectProductDetails(page, id);
+  await expect(productDetails.getByTestId('inventory-item-name')).toHaveText('Sauce Labs Backpack');
+  await expect(productDetails.getByTestId('inventory-item-desc')).toBeVisible();
+  await expect(productDetails.getByTestId('inventory-item-price')).toHaveText('$29.99');
+  await expect(productDetails.getByTestId('item-sauce-labs-backpack-img')).toBeVisible();
+  await expect(productDetails.getByTestId('add-to-cart')).toBeVisible();
   await expect(page.locator('[data-test="back-to-products"]')).toBeVisible();
 });
 
 test('TC-INV-007 - should open product details page from product image', async ({ page }) => {
   await loginAsStandardUser(page);
 
-  await page.locator('[data-test="item-4-img-link"]').click();
+  const backpackTitle = page.getByTestId('item-4-title-link');
+  const id = await getProductId(backpackTitle);
+  expect(id).toBe('4');
+  await page.getByTestId('item-4-img-link').click();
 
-  await expect(page).toHaveURL(/.*inventory-item.html\?id=4/);
-  await expect(page.locator('[data-test="inventory-item-name"]')).toHaveText('Sauce Labs Backpack');
-  await expect(page.locator('[data-test="inventory-item-desc"]')).toBeVisible();
-  await expect(page.locator('[data-test="inventory-item-price"]')).toHaveText('$29.99');
-  await expect(page.locator('[data-test="item-sauce-labs-backpack-img"]')).toBeVisible();
-  await expect(page.locator('[data-test="add-to-cart"]')).toBeVisible();
+  const productDetails = await expectProductDetails(page, id);
+  await expect(productDetails.getByTestId('inventory-item-name')).toHaveText('Sauce Labs Backpack');
+  await expect(productDetails.getByTestId('inventory-item-desc')).toBeVisible();
+  await expect(productDetails.getByTestId('inventory-item-price')).toHaveText('$29.99');
+  await expect(productDetails.getByTestId('item-sauce-labs-backpack-img')).toBeVisible();
+  await expect(productDetails.getByTestId('add-to-cart')).toBeVisible();
   await expect(page.locator('[data-test="back-to-products"]')).toBeVisible();
 });
 
 test('TC-INV-008 - should return to inventory page from product details page', async ({ page }) => {
   await loginAsStandardUser(page);
 
-  await page.locator('[data-test="item-4-title-link"]').click();
+  const backpackTitle = page.getByTestId('item-4-title-link');
+  const id = await getProductId(backpackTitle);
+  expect(id).toBe('4');
+  await backpackTitle.click();
 
-  await expect(page).toHaveURL(/.*inventory-item.html\?id=4/);
-  await expect(page.locator('[data-test="inventory-item-name"]')).toHaveText('Sauce Labs Backpack');
+  const productDetails = await expectProductDetails(page, id);
+  await expect(productDetails.getByTestId('inventory-item-name')).toHaveText('Sauce Labs Backpack');
 
   await page.locator('[data-test="back-to-products"]').click();
 
@@ -214,13 +229,17 @@ test('TC-INV-013 - should open cart page from inventory page', async ({ page }) 
 test('TC-INV-014 - should verify dynamic contract for all available products', async ({ page }) => {
   await loginAsStandardUser(page);
 
-  const productCards = page.locator('[data-test="inventory-item"]');
-  const productCount = await productCards.count();
+  const productCards = page.getByTestId('inventory-list').getByTestId('inventory-item');
+  const readIds = async () => {
+    await expect(page).toHaveURL(appUrl('/inventory.html'));
+    return (await readInventoryRoster(page)).map(({ id }) => id);
+  };
 
-  expect(productCount).toBeGreaterThan(0);
+  const initialIds = await readIds();
 
-  for (let index = 0; index < productCount; index += 1) {
-    const productCard = productCards.nth(index);
+  for (const id of initialIds) {
+    const productCard = productCards.filter({ has: page.getByTestId('item-' + id + '-title-link') });
+    await expect(productCard).toHaveCount(1);
 
     const nameLocator = productCard.locator('[data-test="inventory-item-name"]');
     const descriptionLocator = productCard.locator('[data-test="inventory-item-desc"]');
@@ -255,14 +274,15 @@ test('TC-INV-014 - should verify dynamic contract for all available products', a
 
     await titleLink.click();
 
-    await expect(page).toHaveURL(/\/inventory-item\.html\?id=\d+$/);
-    await expect(page.locator('[data-test="inventory-item-name"]')).toHaveText(productName!);
-    await expect(page.locator('[data-test="inventory-item-desc"]')).toHaveText(productDescription!);
-    await expect(page.locator('[data-test="inventory-item-price"]')).toHaveText(productPrice!);
+    const productDetails = await expectProductDetails(page, id);
+    await expect(productDetails.getByTestId('inventory-item-name')).toHaveText(productName!);
+    await expect(productDetails.getByTestId('inventory-item-desc')).toHaveText(productDescription!);
+    await expect(productDetails.getByTestId('inventory-item-price')).toHaveText(productPrice!);
 
     await page.locator('[data-test="back-to-products"]').click();
 
-    await expect(page).toHaveURL(/\/inventory\.html$/);
-    await expect(page.locator('[data-test="inventory-item"]')).toHaveCount(productCount);
+    await expect(page).toHaveURL(appUrl('/inventory.html'));
+    await expect(productCards).toHaveCount(initialIds.length);
+    expect((await readIds()).sort()).toEqual([...initialIds].sort());
   }
 });
