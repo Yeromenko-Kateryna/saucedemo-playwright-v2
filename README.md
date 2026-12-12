@@ -1,192 +1,131 @@
-# SauceDemo Playwright QA Automation Portfolio
+<p align="center">
+  <img src="./assets/project-banner.svg" width="100%" alt="SauceDemo Playwright Testing — UI Automation and Regression Testing">
+</p>
 
-[SauceDemo](https://www.saucedemo.com/) is a demo e-commerce application used in this project as the application under test.
+<h3>Project Overview<br><img src="./assets/divider.svg" width="100%" alt=""></h3>
 
-This repository contains end-to-end UI automation for SauceDemo using Playwright and TypeScript.
+How can a UI regression suite distinguish expected customer behavior from known defects without turning a diagnostic result into a misleading pass?
 
-The project demonstrates practical QA Automation skills: test design, stable locator strategy, cross-browser execution, reusable test helpers, exploratory testing, evidence-backed bug reporting, and continuous integration with GitHub Actions.
+This personal learning project uses Playwright and TypeScript to model the main customer journey of the external SauceDemo e-commerce demo: login, inventory, cart, checkout and order completion. It combines functional regression scenarios, persona-specific diagnostics, manual test design and historical bug evidence.
 
----
+**Showcase scope:** Non-executable code-and-evidence case study. The current source was accepted for bounded static presentation at [f72118e](https://github.com/Yeromenko-Kateryna/saucedemo-playwright-v2/commit/f72118eb900da25e096b7ad60203172944644937). Execution admission (F006) remains `BLOCKED_AT_ADMISSION`. Do not run project commands, access the demo for testing or trigger workflows until target, operation, lifecycle, load and execution boundaries are established and the owner separately authorizes execution.
 
-## Tech Stack
+<h3>QA Engineering Focus<br><img src="./assets/divider.svg" width="100%" alt=""></h3>
 
-- Playwright
-- TypeScript
-- Node.js
-- GitHub Actions
-- Prettier
-- Playwright HTML Reports
-- Chromium, Firefox, and WebKit
-- Manual exploratory testing
-- Risk-based test design
+- **Functional regression:** positive and negative login, product navigation and sorting, cart state, checkout validation, price calculations and order completion.
+- **Cross-browser configuration:** Chromium, Firefox and WebKit projects with separate regression and diagnostic selection.
+- **Locator design:** `data-test` attributes, role-based locators where appropriate and product-card scoping; assertions focus on user-visible behavior.
+- **Maintainability:** feature-based specs and reusable login/checkout helpers rather than unnecessary Page Object Model abstraction.
+- **Risk-based diagnostics:** distinguish known-issue reproduction from incomplete observations, infrastructure errors and unrelated failures.
+- **Manual testing and bug reporting:** test cases, execution observations, exploratory input checks and historical evidence linked to documented defects.
 
----
-
-## Test Automation Architecture
-
-The project uses a feature-based test structure.
+<h3>Test Architecture<br><img src="./assets/divider.svg" width="100%" alt=""></h3>
 
 ```text
-tests/
-├── login-page.spec.ts
-├── inventory-page.spec.ts
-├── cart-page.spec.ts
-├── checkout-step-one.spec.ts
-├── checkout-overview.spec.ts
-├── order-complete.spec.ts
-├── sidebar-menu.spec.ts
-├── persona-risks.spec.ts
-└── saucedemo-test-helpers.ts
+Playwright configuration
+  ├─ Chromium / Firefox / WebKit
+  ├─ Functional regression (41 definitions)
+  └─ Known-issue diagnostics (7 definitions)
+       Feature-based specs + shared helpers
+       External SauceDemo UI (execution blocked)
+       Native test outcomes / HTML reports
 ```
 
-The suite starts with direct Playwright locators and introduces reusable helpers only for repeated workflows such as login and checkout setup.
+This is a logical view of the configured suite, not evidence of a current run. See the [Playwright configuration](./playwright.config.ts), [script definitions](./package.json) and [shared helpers](./tests/saucedemo-test-helpers.ts).
 
-This keeps the code readable and maintainable while avoiding unnecessary Page Object Model abstraction for a portfolio-sized project.
+Regression selection excludes `@known-issue`; diagnostics select that tag, with a separate `@persona` selection. The configured workflow defines separate regression and diagnostic jobs and HTML report uploads. The workflow source includes push, pull request and manual dispatch triggers. Its existence does not establish permission to execute or the current effective Actions policy.
 
----
+<h3>Verification Highlights<br><img src="./assets/divider.svg" width="100%" alt=""></h3>
 
-## Features
+#### Configured coverage
 
-- Covers the complete SauceDemo customer journey from login to order completion
-- Uses `data-test` selectors and accessible user-facing locators to reduce selector churn
-- Runs tests in Chromium, Firefox, and WebKit
-- Includes functional regression tests and known-issue diagnostics
-- Uses reusable helpers for login and checkout setup
-- Provides local TypeScript type checking and Prettier formatting checks
-- Generates Playwright HTML reports
-- Runs automated checks through GitHub Actions
-- Documents test design, locator decisions, execution results, and bugs
+| Area | Regression definitions |
+| --- | ---: |
+| Login | 4 |
+| Inventory | 14 |
+| Cart | 6 |
+| Checkout Step One | 6 |
+| Checkout Overview | 4 |
+| Order Complete | 2 |
+| Sidebar Menu and Logout | 5 |
+| **Functional regression total** | **41** |
+| Known-issue diagnostics | 7 |
+| **All scenario definitions** | **48** |
 
----
+Three configured browser projects produce **144 configured instances**: 123 regression and 21 diagnostic. These are configuration counts, not passing executions. Inventory assertions cover the captured set, not independently established full catalog coverage.
 
-## Test Coverage
+#### Historical CI evidence
 
-The functional regression suite covers the main SauceDemo e-commerce flow.
+The accepted earlier baseline [cfe266a](https://github.com/Yeromenko-Kateryna/saucedemo-playwright-v2/commit/cfe266afbe5240397d9dbbccd7d029bbe9c6f438) recorded two cross-browser CI executions on 27 August 2026:
 
-### Login Page
+| Historical run | Regression | Diagnostics (expected-failure semantics) |
+| --- | --- | --- |
+| [33085929139](https://github.com/Yeromenko-Kateryna/saucedemo-playwright-v2/actions/runs/33085929139) | 123 passed | 20 passed, 1 flaky |
+| [33087491048](https://github.com/Yeromenko-Kateryna/saucedemo-playwright-v2/actions/runs/33087491048) | 123 passed | 21 passed |
 
-- Login Page element validation
-- Login with valid credentials
-- Invalid credentials validation
-- Locked-out user validation
+The run and job conclusions are confirmed by historical CI metadata. The numerical results and flaky case are retained as reported historical evidence, not independently revalidated from native logs or reports.
 
-### Inventory Page
+`BUG-INV-006` was flaky in WebKit in the first run; its cause is unknown. Historical diagnostic pass counts use expected-failure semantics and are not counts of independently verified defect reproductions. Neither run verifies the later static corrective revision. See the [execution summary](./docs/test-execution-summary.md) and [detailed historical records](#historical-test-run).
 
-- Inventory Page visibility after successful login
-- Product card information validation
-- Adding one product to the cart
-- Removing one product from the Inventory Page
-- Adding multiple products to the cart
-- Opening Product Details from the product name
-- Opening Product Details from the product image
-- Returning to Inventory from Product Details
-- Sorting products by name from A to Z
-- Sorting products by name from Z to A
-- Sorting products by price from low to high
-- Sorting products by price from high to low
-- Opening Cart Page from Inventory Page
-- Dynamic validation for all available products
+#### Bug investigation and test oracles
 
-### Cart Page
+| Historical case | Documented observation | Evidence / limitation |
+| --- | --- | --- |
+| `BUG-CART-001` | Empty-cart checkout completed | [Bug report](./docs/bug-reports.md#bug-cart-001---user-can-complete-checkout-with-an-empty-cart) and [historical screenshots](./docs/evidence/BUG-CART-001). Current terminal classification is qualified. |
+| `BUG-COMPLETE-001` | Generated order PDF corrupted Unicode checkout data | [Bug report](./docs/bug-reports.md#bug-complete-001---generated-order-pdf-corrupts-unicode-checkout-data) and [historical PDF evidence](./docs/evidence/BUG-COMPLETE-001), including ASCII control. Manual evidence, not a current automated PDF verification. |
+| Persona observations | Product, sorting, cart, checkout and visual behavior | [Documented findings](./docs/bug-reports.md) and [diagnostic source](./tests/persona-risks.spec.ts). Current diagnostic oracles remain limited. |
 
-- Cart Page visibility with one added product
-- Removing a product from Cart Page
-- Continue Shopping flow with cart state preservation
-- Opening Checkout Step One from Cart Page
-- Multiple products displayed on Cart Page
-- Empty Cart Page validation
+The seven diagnostics consist of one empty-cart case and six persona cases. Six have source-level phase and outcome annotations; the legacy expected-failure comparison is excluded from explicit outcome counts. A passing native attempt and the matching annotation are both required to count `REPRODUCED` or `NOT_REPRODUCED`. A failed attempt, including teardown failure, does not count. An incomplete observation is not proof of reproduction or resolution.
 
-### Checkout Step One
+<h3>Explore the Project<br><img src="./assets/divider.svg" width="100%" alt=""></h3>
 
-- Checkout form visibility
-- Required first name validation
-- Required last name validation
-- Required postal code validation
-- Continuing with valid checkout information
-- Returning to Cart Page after checkout cancellation
+**Test design and evidence**
 
-Additional manual exploratory coverage includes whitespace-only, Unicode, malformed, and long checkout input values.
+- [Test Plan](./docs/test-plan.md) — scope, strategy, manual cases, automation mapping, assumptions and risks.
+- [Test Execution Summary](./docs/test-execution-summary.md) — selected historical execution and exploratory observations.
+- [Locator Notes](./docs/locator-notes.md) — selector decisions and scoped locators.
+- [Bug Reports](./docs/bug-reports.md) — evidence-backed defects and persona observations.
 
-### Checkout Overview
+**Automation implementation**
 
-- Checkout Overview Page visibility
-- Selected product validation
-- Item total, tax, and total price validation
-- Returning to Inventory after checkout cancellation
+- [Login](./tests/login-page.spec.ts) and [Inventory](./tests/inventory-page.spec.ts) — authentication, product details and sorting.
+- [Cart](./tests/cart-page.spec.ts), [Checkout Step One](./tests/checkout-step-one.spec.ts), [Checkout Overview](./tests/checkout-overview.spec.ts) and [Order Complete](./tests/order-complete.spec.ts) — state transitions, validation and price assertions.
+- [Sidebar and logout](./tests/sidebar-menu.spec.ts), [Persona diagnostics](./tests/persona-risks.spec.ts) and [Shared helpers](./tests/saucedemo-test-helpers.ts).
+- [CI workflow](./.github/workflows/playwright-regression.yml) — configured jobs, checks and report upload policy; not current runtime evidence.
 
-### Order Complete Page
+<h3>Technology Stack<br><img src="./assets/divider.svg" width="100%" alt=""></h3>
 
-- Order completion confirmation
-- Cart reset and return to Inventory after clicking `Back Home`
+`Playwright` `TypeScript` `Node.js` `Chromium` `Firefox` `WebKit` `GitHub Actions` `Prettier` `Playwright HTML Reports`
 
-### Sidebar Menu and Logout
+<h3>Limitations and Scope<br><img src="./assets/divider.svg" width="100%" alt=""></h3>
 
-- Opening Sidebar Menu and validating navigation items
-- Closing Sidebar Menu
-- Navigation through `All Items`
-- Sauce Labs link validation through `About`
-- Logout through Sidebar Menu
+- **Execution:** F006 remains `BLOCKED_AT_ADMISSION`. The corrective candidate was prepared for static review on 2 December 2026; execution is `NOT_RUN` and current stability is `NOT VERIFIED`. The external demo is not established as an owner-controlled test environment.
+- **CI:** historical CI belongs to its tested revisions. The prior corrective publication used owner-reported Actions suspension; current effective suspension and all alternative execution routes are not established here. Do not re-enable Actions or dispatch a workflow under this showcase scope.
+- **Coverage:** 48 definitions and 144 configured instances do not establish full catalog coverage, verified oracles for all seven diagnostics, or a fresh successful corrected suite.
+- **Evidence:** manual and native historical records are revision-specific. Local owner-patch primary receipts remain unverified. No current live reproduction, reliability guarantee or production-readiness claim is made.
 
-### Exploratory Findings
+### Run Tests Locally
 
-- Reset App State exploratory findings
-- Persona-specific behavior exploration for `problem_user`, `error_user`, and `visual_user`
+**Historical reference only — do not execute.** The [original run instructions at f72118e](https://github.com/Yeromenko-Kateryna/saucedemo-playwright-v2/blob/f72118eb900da25e096b7ad60203172944644937/README.md#run-tests-locally) preserve dependency installation, regression and diagnostic commands, checks and report viewing. F006 remains `BLOCKED_AT_ADMISSION`; the archive is not authorization to run them.
 
-### Coverage Summary
+### Historical Test Run
 
-| Area                            | Automated Scenarios |
-| ------------------------------- | ------------------: |
-| Login Page                      |                   4 |
-| Inventory Page                  |                  14 |
-| Cart Page                       |                   6 |
-| Checkout Step One               |                   6 |
-| Checkout Overview               |                   4 |
-| Order Complete Page             |                   2 |
-| Sidebar Menu and Logout         |                   5 |
-| **Functional Regression Total** |              **41** |
+The [original README at f72118e](https://github.com/Yeromenko-Kateryna/saucedemo-playwright-v2/blob/f72118eb900da25e096b7ad60203172944644937/README.md) retains the full coverage list, locator examples, historical records and technical guide.
 
-The project also includes seven known-issue diagnostic scenarios:
+<details>
+<summary><strong>Technical controls and detailed historical verification</strong></summary>
 
-- one empty-cart checkout diagnostic;
-- six persona diagnostics covering `problem_user`, `error_user`, and `visual_user`.
+#### Additional historical execution records
 
-```text
-41 functional regression scenarios
-7 known-issue diagnostic scenarios
-48 automated scenario definitions
-144 configured browser instances across Chromium, Firefox, and WebKit
-```
+Before v1.0.0 consolidation, a historical run recorded `147 passed (1.3m)` from 49 definitions across three browsers, using three workers. That result belongs to the previous configuration, not the current 48 definitions.
 
----
+| Date | Revision or scope | Reported results |
+| --- | --- | --- |
+| 2026-09-14 | Chromium, SHA unknown | 37 passed and 4 failed. |
+| 2026-09-15 | Local owner patch | The local report records three Chromium runs of 41 passed each, 123 cross-browser regression passed, and 21 diagnostics passed under expected-failure semantics. Primary receipts remain unverified. |
+| 2026-11-25 | Baseline | Static and discovery checks only. |
 
-## Locator Strategy
-
-The locator strategy aims to keep selectors readable and resilient to UI changes.
-
-- Prefer SauceDemo `data-test` attributes.
-- Use user-facing locators for accessible controls where appropriate.
-- Scope repeated product locators to a specific product card.
-- Avoid brittle CSS selectors, position-based selectors, and Codegen noise.
-- Keep assertions focused on visible user behavior.
-
-Examples:
-
-```ts
-page.getByTestId('login-button');
-page.getByRole('button', { name: 'Open Menu' });
-productCard.getByRole('button', { name: 'Add to cart' });
-```
-
-Detailed locator rationale is available in [Locator Notes](docs/locator-notes.md).
-
----
-
-## Known-Issue Diagnostics
-
-In addition to functional regression coverage, the project includes seven focused diagnostics for documented SauceDemo known issues:
-
-- one empty-cart checkout diagnostic;
-- six persona-specific diagnostics for `problem_user`, `error_user`, and `visual_user`.
+#### Known-Issue Diagnostics
 
 Six diagnostics have source-level annotations for the current phase and the outcome. Count
 `REPRODUCED` or `NOT_REPRODUCED` only when the native attempt passes and the corresponding
@@ -212,211 +151,18 @@ of that cause. Both are failing outcomes.
   from the explicit outcome counts. The wrong image, correct image mapping, product identities,
   complete roster, and reorder still need a defect-specific oracle.
 
-Historical diagnostic pass totals below use expected-failure semantics.
+Historical diagnostic pass totals use expected-failure semantics. Known findings and evidence are documented in [Bug Reports](./docs/bug-reports.md).
 
-Known findings and evidence are documented in [Bug Reports](docs/bug-reports.md).
+The configured CI workflow defines dependency and browser installation, type checking and formatting validation in the regression job, regression and diagnostic execution in separate jobs, and separate HTML report uploads with 14-day retention. Read-only repository permissions do not authorize operations against the external demo.
 
----
+Manual exploratory coverage includes whitespace-only, Unicode, malformed and long checkout inputs, Reset App State and persona-specific behavior. Refer to the original test plan, execution summary and bug reports for the recorded observations.
 
-## Historical Test Run
+</details>
 
-Before the final v1.0.0 remediation and suite consolidation, the project produced the following successful cross-browser result:
+<h3>About This Portfolio<br><img src="./assets/divider.svg" width="100%" alt=""></h3>
 
-```text
-Running 147 tests using 3 workers
-147 passed (1.3m)
-```
+Personal learning project developed with substantial AI assistance, presented with revision-specific evidence and explicit limitations.
 
-This historical result represents the previous configuration:
+**Kateryna Yeromenko** · Junior QA Engineer / Test Automation
 
-- 49 automated scenario definitions
-- Chromium, Firefox, and WebKit
-- 147 browser executions
-
-The current configuration contains:
-
-- 41 functional regression scenarios
-- 7 known-issue diagnostics
-- 48 automated scenario definitions
-- 144 configured browser instances
-
-The 144 configured instances split into 123 regression and 21 diagnostic instances. Execution
-records are revision-specific.
-
-| Date | Revision or scope | Reported results |
-| --- | --- | --- |
-| 2026-08-27 | Exact baseline `cfe266afbe5240397d9dbbccd7d029bbe9c6f438`, [CI run 33085929139](https://github.com/Yeromenko-Kateryna/saucedemo-playwright-v2/actions/runs/33085929139) | 123 regression passed. Diagnostics totaled 20 passed and 1 flaky under expected-failure semantics. `BUG-INV-006` was flaky in WebKit. Its cause is unknown. |
-| 2026-08-27 | Same baseline, [CI run 33087491048](https://github.com/Yeromenko-Kateryna/saucedemo-playwright-v2/actions/runs/33087491048) | 123 regression passed. All 21 diagnostic instances passed under expected-failure semantics. |
-| 2026-09-14 | Chromium, SHA unknown | 37 passed and 4 failed. |
-| 2026-09-15 | Local owner patch | The local report records three Chromium runs of 41 passed each, 123 cross-browser regression passed, and 21 diagnostics passed under expected-failure semantics. Primary receipts remain unverified. |
-| 2026-11-25 | Baseline | Static and discovery checks only. |
-
----
-
-## Run Tests Locally
-
-F006 is `BLOCKED_AT_ADMISSION`. The commands below document the existing configuration.
-Do not execute the suite or trigger workflows until the target, operation, lifecycle, load,
-and execution boundaries are established and the owner separately authorizes execution.
-
-Install dependencies:
-
-```bash
-npm ci
-npx playwright install
-```
-
-Run the functional regression suite:
-
-```bash
-npm test
-```
-
-Run all known-issue diagnostics:
-
-```bash
-npm run test:diagnostics
-```
-
-Run persona-only diagnostics:
-
-```bash
-npm run test:personas
-```
-
-Run the complete configured suite:
-
-```bash
-npm run test:all
-```
-
-Run TypeScript type checking:
-
-```bash
-npm run typecheck
-```
-
-Check formatting:
-
-```bash
-npm run format:check
-```
-
-Open the latest Playwright HTML report:
-
-```bash
-npm run report
-```
-
-On Linux or CI environments, install browser system dependencies with:
-
-```bash
-npx playwright install --with-deps
-```
-
----
-
-## Continuous Integration
-
-The existing GitHub Actions workflow is configured for pushes, pull requests, and manual
-dispatch. Each job uploads a separate Playwright HTML report artifact and uses read-only repository
-permission. The workflow describes configured checks. Historical executions appear above.
-
-The workflow performs:
-
-1. Dependency installation with `npm ci`
-2. Playwright browser installation
-3. TypeScript type checking
-4. Prettier formatting validation
-5. Functional regression execution
-6. Known-issue diagnostic execution
-7. Playwright HTML report upload as workflow artifacts
-
-The CI workflow is available in:
-
-```text
-.github/workflows/playwright-regression.yml
-```
-
----
-
-## QA Documentation
-
-### [Test Plan](docs/test-plan.md)
-
-Project scope, test strategy, manual test design, automation mapping, assumptions, and risks.
-
-### [Test Execution Summary](docs/test-execution-summary.md)
-
-Selected execution results, automation status, and known issue scope.
-
-### [Locator Notes](docs/locator-notes.md)
-
-Locator decisions and examples of stable Playwright selector usage.
-
-### [Bug Reports](docs/bug-reports.md)
-
-Evidence-backed defects and persona-specific exploratory findings.
-
----
-
-## Quality Practices Demonstrated
-
-- Risk-based test prioritization
-- Functional regression coverage for a complete e-commerce flow
-- Cross-browser test execution
-- Reusable test setup without over-engineering
-- Locator selection designed to reduce churn
-- Clear and user-focused assertions
-- Diagnostic outcome reporting and historical expected-failure handling
-- Manual and automated test traceability
-- Evidence-based bug documentation
-- CI integration and HTML reporting
-- TypeScript and formatting checks
-
----
-
-## What I Learned
-
-- How to design and automate end-to-end UI test scenarios with Playwright and TypeScript
-- How to select stable locators for reliable UI automation
-- How to structure tests by product feature
-- How to reuse setup logic without reducing test readability
-- How to run tests in Chromium, Firefox, and WebKit
-- How to separate functional regression tests from known-risk diagnostic checks
-- How to use `test.fail()` responsibly for reproducible known issues
-- How to document manual test design and automation coverage
-- How to create evidence-backed bug reports
-- How to configure GitHub Actions for automated test execution
-
----
-
-## Project Status
-
-As of 2026-12-02, the corrective candidate was prepared privately for static review.
-Execution of this candidate is `NOT_RUN`. Its status is `NOT VERIFIED` for current stability
-and `BLOCKED_AT_ADMISSION` for F006.
-
-The candidate documents source-level design and revision-specific historical CI. Inventory
-assertions cover the captured set. Full catalog coverage, verification of all seven diagnostic
-oracles, and unrestricted execution or reproducibility remain outside the supported claims.
-
-The current implementation includes:
-
-- 41 functional regression scenarios
-- 7 known-issue diagnostic scenarios
-- 48 automated scenario definitions
-- 144 configured browser instances across Chromium, Firefox, and WebKit
-- GitHub Actions CI workflow
-- Playwright HTML reports
-- QA test plan
-- Test execution summary
-- Locator notes
-- Bug reports
-
----
-
-## Author
-
-Kateryna Yeromenko  
-GitHub: [Yeromenko-Kateryna](https://github.com/Yeromenko-Kateryna)
+[Back to the QA portfolio](https://github.com/Yeromenko-Kateryna)
