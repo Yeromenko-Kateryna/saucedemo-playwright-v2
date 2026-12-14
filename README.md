@@ -4,18 +4,16 @@
 
 <h3>Project Overview<br><img src="./assets/divider.svg" width="100%" alt=""></h3>
 
-How can a UI regression suite distinguish expected customer behavior from known defects without turning a diagnostic result into a misleading pass?
+This QA automation portfolio project uses Playwright and TypeScript to cover the SauceDemo shopping flow from login to order confirmation. Start with the [test plan](./docs/test-plan.md), [inventory tests](./tests/inventory-page.spec.ts), or [bug reports](./docs/bug-reports.md).
 
-This personal learning project uses Playwright and TypeScript to model the main customer journey of the external SauceDemo e-commerce demo: login, inventory, cart, checkout and order completion. It combines functional regression scenarios, persona-specific diagnostics, manual test design and historical bug evidence.
-
-**Showcase scope:** Non-executable code-and-evidence case study. The current source was accepted for bounded static presentation at [f72118e](https://github.com/Yeromenko-Kateryna/saucedemo-playwright-v2/commit/f72118eb900da25e096b7ad60203172944644937). Execution admission (F006) remains `BLOCKED_AT_ADMISSION`. Do not run project commands, access the demo for testing or trigger workflows until target, operation, lifecycle, load and execution boundaries are established and the owner separately authorizes execution.
+**Review scope:** This is a static code-and-evidence case study. Execution remains blocked (F006: `BLOCKED_AT_ADMISSION`). Do not run project commands, test the external demo, or trigger workflows until the target, operations, test data lifecycle, and load limits have been agreed and execution has been separately authorized. The corrected suite was not executed during its accepted verification; current stability is unverified.
 
 <h3>QA Engineering Focus<br><img src="./assets/divider.svg" width="100%" alt=""></h3>
 
 - **Functional regression:** positive and negative login, product navigation and sorting, cart state, checkout validation, price calculations and order completion.
 - **Cross-browser configuration:** Chromium, Firefox and WebKit projects with separate regression and diagnostic selection.
 - **Locator design:** `data-test` attributes, role-based locators where appropriate and product-card scoping; assertions focus on user-visible behavior.
-- **Maintainability:** feature-based specs and reusable login/checkout helpers rather than unnecessary Page Object Model abstraction.
+- **Test structure:** feature-based specs share login and checkout helpers.
 - **Risk-based diagnostics:** distinguish known-issue reproduction from incomplete observations, infrastructure errors and unrelated failures.
 - **Manual testing and bug reporting:** test cases, execution observations, exploratory input checks and historical evidence linked to documented defects.
 
@@ -33,7 +31,7 @@ Playwright configuration
 
 This is a logical view of the configured suite, not evidence of a current run. See the [Playwright configuration](./playwright.config.ts), [script definitions](./package.json) and [shared helpers](./tests/saucedemo-test-helpers.ts).
 
-Regression selection excludes `@known-issue`; diagnostics select that tag, with a separate `@persona` selection. The configured workflow defines separate regression and diagnostic jobs and HTML report uploads. The workflow source includes push, pull request and manual dispatch triggers. Its existence does not establish permission to execute or the current effective Actions policy.
+Regression excludes `@known-issue`. Diagnostics select it, and `@persona` selects persona cases. The workflow file defines separate jobs and HTML reports. Repository Actions were disabled in the 14 December 2026 preflight.
 
 <h3>Verification Highlights<br><img src="./assets/divider.svg" width="100%" alt=""></h3>
 
@@ -93,24 +91,14 @@ The seven diagnostics consist of one empty-cart case and six persona cases. Six 
 - [Sidebar and logout](./tests/sidebar-menu.spec.ts), [Persona diagnostics](./tests/persona-risks.spec.ts) and [Shared helpers](./tests/saucedemo-test-helpers.ts).
 - [CI workflow](./.github/workflows/playwright-regression.yml) — configured jobs, checks and report upload policy; not current runtime evidence.
 
-<h3>Technology Stack<br><img src="./assets/divider.svg" width="100%" alt=""></h3>
-
-`Playwright` `TypeScript` `Node.js` `Chromium` `Firefox` `WebKit` `GitHub Actions` `Prettier` `Playwright HTML Reports`
-
 <h3>Limitations and Scope<br><img src="./assets/divider.svg" width="100%" alt=""></h3>
 
-- **Execution:** F006 remains `BLOCKED_AT_ADMISSION`. The corrective candidate was prepared for static review on 2 December 2026; execution is `NOT_RUN` and current stability is `NOT VERIFIED`. The external demo is not established as an owner-controlled test environment.
-- **CI:** historical CI belongs to its tested revisions. The prior corrective publication used owner-reported Actions suspension; current effective suspension and all alternative execution routes are not established here. Do not re-enable Actions or dispatch a workflow under this showcase scope.
-- **Coverage:** 48 definitions and 144 configured instances do not establish full catalog coverage, verified oracles for all seven diagnostics, or a fresh successful corrected suite.
-- **Evidence:** manual and native historical records are revision-specific. Local owner-patch primary receipts remain unverified. No current live reproduction, reliability guarantee or production-readiness claim is made.
-
-### Run Tests Locally
-
-**Historical reference only — do not execute.** The [original run instructions at f72118e](https://github.com/Yeromenko-Kateryna/saucedemo-playwright-v2/blob/f72118eb900da25e096b7ad60203172944644937/README.md#run-tests-locally) preserve dependency installation, regression and diagnostic commands, checks and report viewing. F006 remains `BLOCKED_AT_ADMISSION`; the archive is not authorization to run them.
+- The corrected source was accepted for static presentation at [f72118e](https://github.com/Yeromenko-Kateryna/saucedemo-playwright-v2/commit/f72118eb900da25e096b7ad60203172944644937). The external demo is operated by a third party. Keep Actions disabled.
+- Historical results apply to the revisions tested. Original reports for the local owner patch remain unverified. Catalog coverage and the criteria for confirming some diagnostics remain limited.
 
 ### Historical Test Run
 
-The [original README at f72118e](https://github.com/Yeromenko-Kateryna/saucedemo-playwright-v2/blob/f72118eb900da25e096b7ad60203172944644937/README.md) retains the full coverage list, locator examples, historical records and technical guide.
+The [archived README at f72118e](https://github.com/Yeromenko-Kateryna/saucedemo-playwright-v2/blob/f72118eb900da25e096b7ad60203172944644937/README.md) contains the detailed coverage list, locator examples, and historical commands for reference only. These commands are not authorized for execution.
 
 <details>
 <summary><strong>Technical controls and detailed historical verification</strong></summary>
@@ -165,4 +153,4 @@ Personal learning project developed with substantial AI assistance, presented wi
 
 **Kateryna Yeromenko** · Junior QA Engineer / Test Automation
 
-[Back to the QA portfolio](https://github.com/Yeromenko-Kateryna)
+

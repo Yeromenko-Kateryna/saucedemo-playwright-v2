@@ -126,7 +126,7 @@ The automation suite is implemented incrementally with Playwright and TypeScript
 - Keep assertions clear and focused on user-visible behavior.
 - Avoid unnecessary abstraction at the early stage.
 - Add reusable helpers or Page Object Model only when duplication creates a real maintenance cost.
-- Run tests locally before each commit.
+- Run tests before commits only after execution has been explicitly authorized within the approved test scope.
 - Use Playwright reports to review test execution results.
 
 ### Current Automation Approach
@@ -150,16 +150,16 @@ The automation suite is implemented incrementally with Playwright and TypeScript
 - `docs/` - test planning and QA documentation.
 - `playwright-report/` - locally generated test execution reports, not committed to the repository.
 
-### Test Commands
+### Configured Test Commands
+
+These commands are provided for reference only. Execution is currently blocked. Do not run them or test the external demo without separate authorization and agreed execution boundaries. See the project scope.
 
 - `npm test` - standard regression suite; excludes tests tagged `@known-issue`.
 - `npm run test:diagnostics` - all known-issue diagnostics, including the empty-cart and persona checks.
 - `npm run test:personas` - persona-only diagnostic checks.
 - `npm run test:all` - both suites across all configured browsers.
 
-Known-issue diagnostics use Playwright `test.fail()` only after setup and the defect-reproduction action have succeeded. An unexpected pass makes the run fail without masking unrelated setup failures.
-
-GitHub Actions runs `npm test` on push and pull request events and uploads the Playwright HTML report as a workflow artifact.
+See the [README](../README.md#historical-test-run) for diagnostic outcome criteria and historical expected-failure results. The workflow file defines regression and diagnostic jobs and HTML report uploads. Repository Actions were disabled on 14 December 2026.
 
 ### Future Optional Folders
 
@@ -1799,7 +1799,7 @@ AI outputs should be validated manually before being added to the test suite, do
 - SauceDemo is used as a demo application and does not require real backend validation.
 - Tests are focused on UI behavior from the end-user perspective.
 - Existing demo credentials remain available.
-- Automated checks will be run in a controlled local or CI environment.
+- Any future automated execution requires an authorized test environment and separately approved execution boundaries.
 
 ### Risks
 

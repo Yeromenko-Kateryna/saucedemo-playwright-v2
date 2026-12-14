@@ -18,7 +18,7 @@ The historical manual notes do not contain an execution date, browser version, o
 
 Automation coverage is maintained separately in [`test-plan.md`](test-plan.md). A test case marked `Automated` here means that a corresponding Playwright test exists; it does not by itself prove the result of a particular automated run.
 
-## Latest Automated Test Run
+## Historical Automated Test Run
 
 | Field                | Recorded value                                                                                                                 |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -34,7 +34,7 @@ Automation coverage is maintained separately in [`test-plan.md`](test-plan.md). 
 | HTML report          | Locally generated in `playwright-report/`; not committed by design                                                             |
 | CI workflow          | [Playwright Checks](https://github.com/Yeromenko-Kateryna/saucedemo-playwright-v2/actions/workflows/playwright-regression.yml) |
 
-The historical run predates v1.0.0 consolidation. The current structure has 41 functional regression scenarios and 7 known-issue diagnostics, for 48 scenario definitions and 144 configured browser executions. `test.fail()` is used only after diagnostic setup and reproduction complete; an unexpected pass fails the run and indicates a possible product fix.
+The July run predates v1.0.0 consolidation. See the [README](../README.md#historical-test-run) for later CI evidence, current configured counts, and how to interpret diagnostic outcomes.
 
 ---
 
