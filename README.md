@@ -153,4 +153,4 @@ Personal learning project developed with substantial AI assistance, presented wi
 
 **Kateryna Yeromenko** · Junior QA Engineer / Test Automation
 
-
+[Back to the QA portfolio](https://github.com/Yeromenko-Kateryna)
